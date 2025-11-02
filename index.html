@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>给温洁宝宝的小惊喜</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            love: {
+              pink: '#FF6B8B',
+              purple: '#A77DC2',
+              blue: '#6BA5D7',
+              yellow: '#FFD166',
+              green: '#64D2AA',
+              coral: '#FF8C61'
+            }
+          },
+          fontFamily: {
+            cute: ['"Comic Sans MS"', '"Marker Felt"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .text-shadow {
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+      }
+      .chat-bubble {
+        transform: translateZ(0);
+        will-change: opacity, transform;
+        backface-visibility: hidden;
+      }
+      .natural-float {
+        animation: float var(--float-duration) var(--float-easing) infinite;
+        animation-delay: var(--float-delay);
+      }
+    }
+    
+    @keyframes appear {
+      0% { 
+        opacity: 0; 
+        transform: translate(var(--start-x), var(--start-y)) scale(0.92);
+        filter: blur(3px);
+      }
+      40% {
+        opacity: 0.8;
+        transform: translate(0, -5px) scale(1.03);
+      }
+      100% { 
+        opacity: 1; 
+        transform: translate(0, 0) scale(1);
+        filter: blur(0);
+      }
+    }
+    
+    @keyframes float {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      23% { transform: translate(var(--x1), var(--y1)) rotate(var(--r1)); }
+      58% { transform: translate(var(--x2), var(--y2)) rotate(var(--r2)); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    
+    @keyframes disappear {
+      0% { 
+        opacity: 1; 
+        transform: translate(0, 0) scale(1);
+      }
+      100% { 
+        opacity: 0; 
+        transform: translate(var(--end-x), var(--end-y)) scale(0.9);
+        filter: blur(2px);
+      }
+    }
+    
+    .heart {
+      position: absolute;
+      pointer-events: none;
+      animation: fall linear forwards;
+      transform: translateZ(0);
+    }
+    
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 overflow-hidden relative m-0 p-0">
+  <div id="hearts-container" class="fixed inset-0 pointer-events-none z-0"></div>
+  <div id="chat-container" class="relative z-10 w-full h-screen overflow-hidden p-2 md:p-4"></div>
+  
+  <script>
+    const messages = [
+      "温洁宝宝 ❤️",
+      "天天开心哦～",
+      "我想你了 😘",
+      "不要熬夜呀，对身体不好",
+      "你是独一无二的 ✨",
+      "见到你就很开心",
+      "你的笑容超治愈",
+      "今天也在想你呢",
+      "有你真好 💕",
+      "想一直陪着你",
+      "你是我的小幸运",
+      "温洁宝宝最可爱啦",
+      "梦里都是你呢",
+      "喜欢你的一切",
+      "要每天都甜甜的",
+      "你就是我的全世界",
+      "照顾好自己呀",
+      "期待下次见面",
+      "我的心为你而跳动",
+      "永远爱你哟 💖"
+    ];
+    
+    const colors = [
+      'bg-love-pink/90', 'bg-love-purple/90', 'bg-love-blue/90',
+      'bg-love-yellow/90', 'bg-love-green/90', 'bg-love-coral/90',
+      'bg-pink-300/90', 'bg-purple-300/90', 'bg-blue-300/90', 'bg-yellow-300/90'
+    ];
+    
+    const chatContainer = document.getElementById('chat-container');
+    const heartsContainer = document.getElementById('hearts-container');
+    let messageIndex = 0;
+    const isDesktop = window.innerWidth >= 768;
+    
+    // 生成随机物理参数
+    function getRandomPhysics() {
+      return {
+        startX: (Math.random() - 0.5) * 20,
+        startY: Math.random() * 15 + 5,
+        endX: (Math.random() - 0.5) * 15,
+        endY: Math.random() * 10 + 5,
+        floatDuration: 3 + Math.random() * 2,
+        floatDelay: Math.random() * 1.5,
+        floatX1: (Math.random() - 0.5) * 8,
+        floatY1: (Math.random() - 0.6) * 6,
+        floatX2: (Math.random() - 0.5) * 10,
+        floatY2: (Math.random() - 0.4) * 6,
+        floatR1: (Math.random() - 0.5) * 1.5,
+        floatR2: (Math.random() - 0.5) * 1.5,
+        appearDuration: 0.4 + Math.random() * 0.2
+      };
+    }
+    
+    // 网格布局计算，确保均匀铺满
+    function getGridPosition() {
+      const cols = isDesktop ? 6 : 3; // 桌面端6列，移动端3列
+      const rows = isDesktop ? 5 : 6;  // 桌面端5行，移动端6行
+      const col = Math.floor(Math.random() * cols);
+      const row = Math.floor(Math.random() * rows);
+      
+      // 网格内随机偏移，避免整齐排列
+      const colOffset = (Math.random() * 100 / cols) * 0.6;
+      const rowOffset = (Math.random() * 100 / rows) * 0.6;
+      
+      const left = (col * (100 / cols)) + colOffset + '%';
+      const top = (row * (100 / rows)) + rowOffset + '%';
+      
+      return { left, top };
+    }
+    
+    function createChatBubble() {
+      if (messageIndex >= messages.length) messageIndex = 0;
+      
+      const message = messages[messageIndex];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const physics = getRandomPhysics();
+      const position = getGridPosition();
+      
+      // 调整气泡尺寸，确保铺满效果
+      const maxWidth = isDesktop ? '15%' : '30%';
+      const sizeClass = Math.random() > 0.7 ? 'text-base md:text-lg' : 'text-sm md:text-base';
+      
+      const bubble = document.createElement('div');
+      bubble.className = `absolute chat-bubble ${color} text-white p-2 md:p-3 rounded-xl shadow-md ${sizeClass} font-cute text-shadow natural-float`;
+      bubble.textContent = message;
+      
+      // 位置与尺寸设置
+      bubble.style.left = position.left;
+      bubble.style.top = position.top;
+      bubble.style.maxWidth = maxWidth;
+      bubble.style.minWidth = isDesktop ? '12%' : '25%'; // 保证最小宽度，避免过窄
+      bubble.style.zIndex = Math.floor(Math.random() * 5) + 1;
+      
+      // 绑定动画参数
+      bubble.style.setProperty('--start-x', `${physics.startX}px`);
+      bubble.style.setProperty('--start-y', `${physics.startY}px`);
+      bubble.style.setProperty('--end-x', `${physics.endX}px`);
+      bubble.style.setProperty('--end-y', `${physics.endY}px`);
+      bubble.style.setProperty('--float-duration', `${physics.floatDuration}s`);
+      bubble.style.setProperty('--float-delay', `${physics.floatDelay}s`);
+      bubble.style.setProperty('--x1', `${physics.floatX1}px`);
+      bubble.style.setProperty('--y1', `${physics.floatY1}px`);
+      bubble.style.setProperty('--x2', `${physics.floatX2}px`);
+      bubble.style.setProperty('--y2', `${physics.floatY2}px`);
+      bubble.style.setProperty('--r1', `${physics.floatR1}deg`);
+      bubble.style.setProperty('--r2', `${physics.floatR2}deg`);
+      
+      // 应用出现动画
+      bubble.style.animation = `appear ${physics.appearDuration}s cubic-bezier(0.2, 0.85, 0.4, 1.275) forwards`;
+      
+      chatContainer.appendChild(bubble);
+      
+      // 缩短停留时间，加快更新频率，保持满屏效果
+      const stayTime = isDesktop ? 2500 + Math.random() * 1500 : 2000 + Math.random() * 1000;
+      setTimeout(() => {
+        bubble.style.animation = `disappear 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards`;
+        setTimeout(() => bubble.remove(), 500);
+      }, stayTime);
+      
+      messageIndex++;
+      
+      if (Math.random() > 0.6) createHeart();
+    }
+    
+    function createHeart() {
+      const heart = document.createElement('div');
+      const size = isDesktop ? 8 + Math.random() * 12 : 5 + Math.random() * 8;
+      const color = colors[Math.floor(Math.random() * colors.length)].replace('/90', '');
+      const wind = (Math.random() - 0.5) * 2.5;
+      
+      heart.className = `heart ${color}`;
+      heart.innerHTML = '<i class="fa fa-heart"></i>';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.top = '-' + size + 'px';
+      heart.style.fontSize = size + 'px';
+      heart.style.animationDuration = 2 + Math.random() * 4 + 's';
+      heart.style.animationTimingFunction = `cubic-bezier(0.2, ${0.7 + Math.random() * 0.2}, 0.4, 1)`;
+      
+      const animateHeart = () => {
+        if (!heart.parentNode) return;
+        const progress = (Date.now() - heart.startTime) / (parseFloat(heart.style.animationDuration) * 1000);
+        if (progress < 1) {
+          const x = wind * progress * 80;
+          const rotate = 360 * progress * 2;
+          heart.style.transform = `translateX(${x}px) rotate(${rotate}deg)`;
+          requestAnimationFrame(animateHeart);
+        }
+      };
+      
+      heart.startTime = Date.now();
+      heartsContainer.appendChild(heart);
+      requestAnimationFrame(animateHeart);
+      setTimeout(() => heart.remove(), 6000);
+    }
+    
+    // 加快生成速度，确保屏幕始终充满内容
+    function scheduleBubbles() {
+      createChatBubble();
+      const baseInterval = isDesktop ? 150 : 200; // 桌面端生成更快
+      const randomInterval = baseInterval * (0.7 + Math.random() * 0.5);
+      setTimeout(scheduleBubbles, randomInterval);
+    }
+    
+    // 初始生成更多气泡，快速铺满屏幕
+    const initialCount = isDesktop ? 30 : 18;
+    for (let i = 0; i < initialCount; i++) {
+      setTimeout(createChatBubble, i * (isDesktop ? 50 : 70) + Math.random() * 50);
+    }
+    
+    // 启动生成循环
+    scheduleBubbles();
+    
+    // 增加爱心密度
+    setInterval(() => {
+      if (Math.random() > 0.3) createHeart();
+    }, isDesktop ? 600 : 800);
+  </script>
+</body>
+</html>
